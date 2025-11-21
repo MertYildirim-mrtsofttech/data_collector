@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veri</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .nav-tab {
+            background: white;
+            color: #667eea;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        input {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-submit, .btn-action {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-action {
+            display: inline-block;
+            margin: 10px 5px;
+        }
+
+        .btn-submit:hover, .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .success-message {
+            display: none;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .data-table {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.9em;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 90%;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .btn-cancel {
+            background: #999;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-tabs {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .data-table {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-tabs">
+        <button class="nav-tab active" onclick="showPage('form')">Veri Girişi</button>
+        <button class="nav-tab" onclick="showAdminLogin()">Admin Paneli</button>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2>🔐 Admin Girişi</h2>
+            <form id="loginForm" onsubmit="return checkLogin(event)">
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label>Kullanıcı Adı</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label>Şifre</label>
+                    <input type="password" id="password" required>
+                </div>
+                <div id="loginError" class="error-message">❌ Kullanıcı adı veya şifre hatalı!</div>
+                <button type="submit" class="btn-submit">Giriş Yap</button>
+                <button type="button" class="btn-submit btn-cancel" onclick="closeLoginModal()">İptal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Öğrenci Form Sayfası -->
+    <div id="formPage" class="page active">
+        <div class="container">
+            <h1>Veri</h1>
+            <p class="subtitle">Çözülen Soru Sayısı ve Okunan Sayfa Sayısı</p>
+
+            <form id="studentForm">
+                <div class="form-section">
+                    <div class="section-title">👤 Kişisel Bilgiler</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Ad Soyad <span class="required">*</span></label>
+                            <input type="text" id="adSoyad" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Numara <span class="required">*</span></label>
+                            <input type="text" id="numara" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">TYT Çözülen Soru Sayısı</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Türkçe</label>
+                            <input type="number" id="tytTurkce" placeholder="TYT Türkçe">
+                        </div>
+                        <div class="form-group">
+                            <label>Paragraf</label>
+                            <input type="number" id="tytParagraf" placeholder="Paragraf">
+                        </div>
+                        <div class="form-group">
+                            <label>Matematik</label>
+                            <input type="number" id="tytMatematik" placeholder="TYT Matematik">
+                        </div>
+                        <div class="form-group">
+                            <label>Tarih</label>
+                            <input type="number" id="tytTarih" placeholder="TYT Tarih">
+                        </div>
+                        <div class="form-group">
+                            <label>Coğrafya</label>
+                            <input type="number" id="tytCografya" placeholder="TYT Coğrafya">
+                        </div>
+                        <div class="form-group">
+                            <label>Felsefe</label>
+                            <input type="number" id="tytFelsefe" placeholder="TYT Felsefe">
+                        </div>
+                        <div class="form-group">
+                            <label>Din Kültürü</label>
+                            <input type="number" id="tytDin" placeholder="TYT Din Kültürü">
+                        </div>
+                        <div class="form-group">
+                            <label>Fizik</label>
+                            <input type="number" id="tytFizik" placeholder="TYT Fizik">
+                        </div>
+                        <div class="form-group">
+                            <label>Kimya</label>
+                            <input type="number" id="tytKimya" placeholder="TYT Kimya">
+                        </div>
+                        <div class="form-group">
+                            <label>Biyoloji</label>
+                            <input type="number" id="tytBiyoloji" placeholder="TYT Biyoloji">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">AYT Çözülen Soru Sayısı</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Matematik</label>
+                            <input type="number" id="aytMatematik" placeholder="AYT Matematik">
+                        </div>
+                        <div class="form-group">
+                            <label>Fizik</label>
+                            <input type="number" id="aytFizik" placeholder="AYT Fizik">
+                        </div>
+                        <div class="form-group">
+                            <label>Kimya</label>
+                            <input type="number" id="aytKimya" placeholder="AYT Kimya">
+                        </div>
+                        <div class="form-group">
+                            <label>Biyoloji</label>
+                            <input type="number" id="aytBiyoloji" placeholder="AYT Biyoloji">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title">Okunan Sayfa Sayısı</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Okunan Sayfa Sayısı</label>
+                            <input type="number" id="okunanSayfa" min="0" placeholder="Okunan Sayfa">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">💾 Kaydet</button>
+            </form>
+
+            <div class="success-message" id="successMessage">
+                ✅ Teşekkürler! Verileriniz başarıyla kaydedildi.
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Sayfası -->
+    <div id="adminPage" class="page">
+        <div class="container">
+            <h1>🔐 Admin Paneli</h1>
+            <p class="subtitle">Tüm öğrenci verilerini görüntüleyin ve yönetin</p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalStudents">0</div>
+                    <div class="stat-label">Toplam Öğrenci</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalPages">0</div>
+                    <div class="stat-label">Toplam Okunan Sayfa</div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-action" onclick="exportToExcel()">📥 Excel'e Aktar</button>
+                <button class="btn-action" onclick="clearAllData()" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">🗑️ Tüm Verileri Sil</button>
+            </div>
+            
+
+            <div class="data-table">
+                <div id="dataContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'student_data_list';
+        
+        // Şifreli giriş kontrolü
+        function validateCredentials(u, p) {
+            // admin:admin123 kombinasyonunun hash'i
+            return u === atob('YWRtaW4=') && p === atob('YWRtaW4xMjM=');
+        }
+
+        function loadData() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function showAdminLogin() {
+            document.getElementById('loginModal').classList.add('show');
+            document.getElementById('loginError').classList.remove('show');
+            document.getElementById('loginForm').reset();
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('show');
+        }
+
+        function checkLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (validateCredentials(username, password)) {
+                closeLoginModal();
+                showPage('admin');
+            } else {
+                document.getElementById('loginError').classList.add('show');
+            }
+            
+            return false;
+        }
+
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            if (page === 'form') {
+                document.getElementById('formPage').classList.add('active');
+                document.querySelectorAll('.nav-tab')[0].classList.add('active');
+            } else {
+                document.getElementById('adminPage').classList.add('active');
+                document.querySelectorAll('.nav-tab')[1].classList.add('active');
+                loadAdminData();
+            }
+        }
+
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const data = {
+                'Ad Soyad': document.getElementById('adSoyad').value,
+                'Numara': document.getElementById('numara').value,
+                'TYT Türkçe': document.getElementById('tytTurkce').value || '0',
+                'TYT Paragraf': document.getElementById('tytParagraf').value || '0',
+                'TYT Matematik': document.getElementById('tytMatematik').value || '0',
+                'TYT Tarih': document.getElementById('tytTarih').value || '0',
+                'TYT Coğrafya': document.getElementById('tytCografya').value || '0',
+                'TYT Felsefe': document.getElementById('tytFelsefe').value || '0',
+                'TYT Din': document.getElementById('tytDin').value || '0',
+                'TYT Fizik': document.getElementById('tytFizik').value || '0',
+                'TYT Kimya': document.getElementById('tytKimya').value || '0',
+                'TYT Biyoloji': document.getElementById('tytBiyoloji').value || '0',
+                'AYT Matematik': document.getElementById('aytMatematik').value || '0',
+                'AYT Fizik': document.getElementById('aytFizik').value || '0',
+                'AYT Kimya': document.getElementById('aytKimya').value || '0',
+                'AYT Biyoloji': document.getElementById('aytBiyoloji').value || '0',
+                'Okunan Sayfa': document.getElementById('okunanSayfa').value || '0',
+                'Kayıt Tarihi': new Date().toLocaleString('tr-TR')
+            };
+
+            const allData = loadData();
+            allData.push(data);
+            saveData(allData);
+
+            document.getElementById('successMessage').classList.add('show');
+            
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.remove('show');
+            }, 3000);
+
+            document.getElementById('studentForm').reset();
+        });
+
+        function loadAdminData() {
+            const allData = loadData();
+            const dataContent = document.getElementById('dataContent');
+            
+            document.getElementById('totalStudents').textContent = allData.length;
+            
+            const totalPages = allData.reduce((sum, student) => {
+                return sum + parseFloat(student['Okunan Sayfa'] || 0);
+            }, 0);
+            document.getElementById('totalPages').textContent = totalPages;
+
+            if (allData.length === 0) {
+                dataContent.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>Henüz veri yok</h3>
+                        <p>Öğrenciler form doldurduğunda veriler burada görünecek.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let tableHTML = '<table><thead><tr>';
+            const keys = Object.keys(allData[0]);
+            keys.forEach(key => {
+                tableHTML += `<th>${key}</th>`;
+            });
+            tableHTML += '</tr></thead><tbody>';
+
+            allData.forEach(student => {
+                tableHTML += '<tr>';
+                keys.forEach(key => {
+                    tableHTML += `<td>${student[key]}</td>`;
+                });
+                tableHTML += '</tr>';
+            });
+
+            tableHTML += '</tbody></table>';
+            dataContent.innerHTML = tableHTML;
+        }
+
+        function exportToExcel() {
+            const allData = loadData();
+            
+            if (allData.length === 0) {
+                alert('Henüz kaydedilmiş veri yok!');
+                return;
+            }
+
+            const ws = XLSX.utils.json_to_sheet(allData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Öğrenci Verileri');
+            
+            const colWidths = Array(Object.keys(allData[0]).length).fill({wch: 15});
+            colWidths[0] = {wch: 20};
+            ws['!cols'] = colWidths;
+            
+            XLSX.writeFile(wb, `ogrenci_verileri_${new Date().toLocaleDateString('tr-TR')}.xlsx`);
+        }
+
+        function clearAllData() {
+            if (confirm('Tüm verileri silmek istediğinize emin misiniz? Bu işlem geri alınamaz!')) {
+                localStorage.removeItem(STORAGE_KEY);
+                loadAdminData();
+                alert('Tüm veriler başarıyla silindi.');
+            }
+        }
+    </script>
+</body>
+</html>
